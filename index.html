@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stakeholder Mapping Challenge</title>
+    <style>
+        :root {
+            --bsu-navy: #23324F; --bsu-purple: #9F166F; --bsu-white: #FFFFFF;
+            --academic-blue: #3F88C5; --success-green: #2E7D32; --warning-orange: #F57C00; --risk-red: #C62828;
+            --bg-secondary: #1a2a4a; --bg-card: rgba(255,255,255,0.06);
+            --text-primary: var(--bsu-white); --text-secondary: #aac8e8; --text-muted: #6a8aaa;
+            --border-color: rgba(255,255,255,0.12); --shadow-color: rgba(0,0,0,0.4);
+            --glass-blur: blur(16px); --transition-speed: 0.3s;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI','Roboto',Arial,sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 400% 400%; animation: gradShift 20s ease infinite;
+            min-height: 100vh; padding: 40px 20px; position: relative; overflow-x: hidden;
+        }
+        @keyframes gradShift { 0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%} }
+
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; }
+        .particle { position: absolute; width: 4px; height: 4px; background: rgba(255,255,255,0.3); border-radius: 50%; animation: floatP linear infinite; }
+        @keyframes floatP { 0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1;transform:translateY(90vh) scale(1)}90%{opacity:1}100%{transform:translateY(-100px) scale(0);opacity:0} }
+
+        .top-progress { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: rgba(255,255,255,0.2); z-index: 1000; }
+        .top-progress .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--bsu-purple), var(--academic-blue)); transition: width 0.3s; box-shadow: 0 0 10px rgba(159,22,111,0.5); }
+
+        .sound-toggle {
+            position: fixed; top: 20px; right: 20px; background: var(--bsu-purple); color: white;
+            border: none; padding: 12px 18px; border-radius: 30px; cursor: pointer;
+            font-size: 14px; font-weight: 600; z-index: 1001; box-shadow: 0 4px 12px rgba(159,22,111,0.4); transition: all 0.3s;
+        }
+        .sound-toggle:hover { background: #7a1155; transform: scale(1.05); }
+
+        .game-container {
+            position: relative; z-index: 10; max-width: 1150px; width: 100%;
+            background: rgba(26,42,74,0.95); backdrop-filter: blur(10px);
+            border-radius: 32px; padding: 40px 44px; border: 1px solid var(--border-color);
+            box-shadow: 0 20px 60px var(--shadow-color); border-top: 6px solid var(--bsu-purple);
+            margin: 0 auto;
+        }
+
+        .header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid rgba(255,255,255,0.08); }
+        .header-left .module-code { font-size: 14px; font-weight: 700; letter-spacing: 2px; color: var(--academic-blue); text-transform: uppercase; }
+        .header-left h1 { font-size: 28px; font-weight: 800; color: var(--bsu-white); margin-top: 4px; line-height: 1.2; }
+        .header-left h1 .emoji { font-size: 30px; }
+        .header-left .subtitle { font-size: 16px; color: var(--text-secondary); margin-top: 4px; }
+
+        /* WHY THIS MATTERS */
+        .why-matters {
+            background: linear-gradient(135deg, rgba(159,22,111,0.15), rgba(63,136,197,0.1));
+            border-radius: 16px; padding: 22px 26px; margin-bottom: 24px;
+            border-left: 4px solid var(--bsu-purple); border: 1px solid rgba(159,22,111,0.3);
+            animation: slideLeft 0.6s ease 0.3s both;
+        }
+        @keyframes slideLeft { from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)} }
+        .why-matters h3 { color: var(--bsu-white); font-size: 18px; margin-bottom: 8px; }
+        .why-matters p { font-size: 14px; color: var(--text-secondary); line-height: 1.8; margin-bottom: 6px; }
+        .why-matters ul { padding-left: 20px; margin-top: 6px; }
+        .why-matters ul li { list-style-type: "✅ "; padding-left: 4px; line-height: 1.8; font-size: 14px; color: var(--text-secondary); }
+        .why-matters .closing { font-size: 14px; color: var(--warning-orange); font-weight: 600; margin-top: 8px; font-style: italic; }
+
+        .instructions {
+            background: rgba(255,255,255,0.05); border-radius: 16px; padding: 18px 22px;
+            margin-bottom: 20px; border-left: 4px solid var(--bsu-purple);
+            border: 1px solid var(--border-color); font-size: 15px; line-height: 1.8; color: var(--text-secondary);
+        }
+        .instructions strong { color: var(--bsu-white); }
+        .instructions .method-badge { display: inline-block; background: var(--bsu-purple); color: white; padding: 2px 12px; border-radius: 30px; font-size: 12px; font-weight: 700; margin-right: 4px; }
+
+        .stats-bar {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+            gap: 12px; margin-bottom: 20px; padding: 14px 20px;
+            background: rgba(255,255,255,0.04); border-radius: 14px; border: 1px solid var(--border-color);
+        }
+        .stats-bar .stat { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--text-muted); }
+        .stats-bar .stat .value { color: var(--text-primary); font-size: 22px; font-weight: 700; }
+        .stats-bar .stat .value.purple { color: var(--bsu-purple); }
+
+        /* MATRIX */
+        .matrix-container { display: flex; flex-wrap: wrap; gap: 24px; min-height: 400px; }
+        .matrix-grid {
+            flex: 2; min-width: 420px; display: grid;
+            grid-template-columns: 1fr 1fr; grid-template-rows: auto auto;
+            gap: 10px; background: rgba(255,255,255,0.03); border-radius: 16px;
+            padding: 10px; border: 2px solid var(--border-color);
+        }
+        .matrix-quadrant {
+            background: rgba(255,255,255,0.03); border-radius: 12px; padding: 12px 14px;
+            min-height: 160px; border: 2px dashed var(--border-color);
+            transition: all var(--transition-speed) ease; display: flex; flex-direction: column;
+        }
+        .matrix-quadrant .quadrant-label {
+            font-size: 13px; font-weight: 700; color: var(--text-muted);
+            text-align: center; padding-bottom: 8px; border-bottom: 1px solid var(--border-color);
+            margin-bottom: 8px; display: flex; justify-content: space-between;
+            align-items: center; flex-wrap: wrap; gap: 4px;
+        }
+        .matrix-quadrant .quadrant-label .count { font-size: 12px; background: rgba(255,255,255,0.06); padding: 2px 10px; border-radius: 20px; color: var(--text-muted); }
+        .matrix-quadrant .quadrant-label .strategy { font-size: 11px; font-weight: 400; color: var(--academic-blue); background: rgba(63,136,197,0.12); padding: 2px 10px; border-radius: 20px; }
+
+        .matrix-quadrant.drag-over { border-color: var(--academic-blue); background: rgba(63,136,197,0.08); box-shadow: 0 0 0 4px rgba(63,136,197,0.15); transform: scale(1.02); }
+        .matrix-quadrant.highlight-drop { border-color: var(--bsu-purple); background: rgba(159,22,111,0.08); box-shadow: 0 0 0 4px rgba(159,22,111,0.2); transform: scale(1.02); }
+
+        .matrix-quadrant .dropped-items { flex: 1; min-height: 80px; }
+        .matrix-quadrant .dropped-item {
+            background: rgba(255,255,255,0.06); backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px;
+            margin-bottom: 6px; font-size: 13px; color: var(--text-primary);
+            display: flex; justify-content: space-between; align-items: center;
+            animation: dropIn 0.4s ease; line-height: 1.4; box-shadow: 0 2px 6px var(--shadow-color);
+        }
+        @keyframes dropIn { 0%{opacity:0;transform:scale(0.9) translateY(-8px)}100%{opacity:1;transform:scale(1) translateY(0)} }
+        .matrix-quadrant .dropped-item .return-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 18px; padding: 0 6px; transition: all 0.2s; font-weight: 700; border-radius: 50%; }
+        .matrix-quadrant .dropped-item .return-btn:hover { color: var(--warning-orange); transform: scale(1.2) rotate(-15deg); background: rgba(245,124,0,0.1); }
+        .matrix-quadrant .dropped-item .stakeholder-tag { font-size: 10px; font-weight: 600; color: var(--academic-blue); background: rgba(63,136,197,0.12); padding: 2px 8px; border-radius: 20px; margin-left: 6px; }
+
+        .quadrant-keep-satisfied { border-color: var(--academic-blue); }
+        .quadrant-keep-satisfied .quadrant-label { color: var(--academic-blue); }
+        .quadrant-manage-closely { border-color: var(--bsu-purple); }
+        .quadrant-manage-closely .quadrant-label { color: var(--bsu-purple); }
+        .quadrant-minimum-effort { border-color: var(--text-muted); }
+        .quadrant-minimum-effort .quadrant-label { color: var(--text-muted); }
+        .quadrant-keep-informed { border-color: var(--warning-orange); }
+        .quadrant-keep-informed .quadrant-label { color: var(--warning-orange); }
+
+        /* AFTER CHECK - correct/incorrect borders */
+        .matrix-quadrant.checked-correct { border-style: solid; border-color: var(--success-green); background: rgba(46,125,50,0.08); }
+        .matrix-quadrant.checked-wrong { border-style: solid; border-color: var(--risk-red); background: rgba(198,40,40,0.08); }
+
+        /* Pool */
+        .stakeholders-pool { flex: 1; min-width: 260px; background: rgba(255,255,255,0.03); border-radius: 16px; padding: 20px; border: 1px solid var(--border-color); }
+        .stakeholders-pool h3 { font-size: 17px; font-weight: 700; color: var(--text-secondary); margin-bottom: 12px; text-align: center; }
+        .stakeholders-pool .pool-count { text-align: center; font-size: 14px; color: var(--text-muted); margin-bottom: 12px; }
+
+        .drag-item {
+            background: rgba(255,255,255,0.06); border: 2px solid var(--border-color);
+            border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; cursor: grab;
+            text-align: left; font-weight: 500; font-size: 14px; color: var(--text-primary);
+            transition: all var(--transition-speed) ease; user-select: none; touch-action: none;
+            box-shadow: 0 2px 8px var(--shadow-color); line-height: 1.5;
+        }
+        .drag-item .stakeholder-org { display: inline-block; font-size: 12px; font-weight: 600; color: var(--academic-blue); background: rgba(63,136,197,0.12); padding: 2px 12px; border-radius: 20px; margin-top: 6px; }
+        .drag-item:hover:not(.placed):not(.selected) { transform: translateY(-3px); border-color: var(--bsu-purple); background: rgba(159,22,111,0.08); }
+        .drag-item:active { cursor: grabbing; }
+        .drag-item.dragging { opacity: 0.3; }
+        .drag-item.placed { opacity: 0.3; cursor: default; pointer-events: none; border-color: var(--text-muted); background: rgba(255,255,255,0.03); }
+        .drag-item.selected { border-color: var(--bsu-purple); background: rgba(159,22,111,0.12); box-shadow: 0 0 0 3px rgba(159,22,111,0.25); transform: scale(1.03); animation: selPulse 1.5s ease infinite; }
+        @keyframes selPulse { 0%,100%{box-shadow:0 0 0 3px rgba(159,22,111,0.25)}50%{box-shadow:0 0 0 6px rgba(159,22,111,0.4)} }
+
+        .selected-indicator {
+            display: none; text-align: center; padding: 10px 20px;
+            background: linear-gradient(135deg, var(--bsu-purple), #7a1155);
+            color: white; border-radius: 10px; margin: 14px 0;
+            font-weight: 700; font-size: 14px; animation: slideDown 0.3s ease;
+            box-shadow: 0 4px 12px rgba(159,22,111,0.3);
+        }
+        .selected-indicator.show { display: block; }
+        @keyframes slideDown { from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)} }
+
+        .btn-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; justify-content: center; }
+        .btn {
+            padding: 14px 36px; font-size: 16px; font-weight: 700; border: none;
+            border-radius: 40px; cursor: pointer; transition: all var(--transition-speed) ease;
+            display: inline-flex; align-items: center; gap: 10px; font-family: inherit;
+            box-shadow: 0 4px 16px var(--shadow-color);
+        }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+        .btn-primary { background: linear-gradient(135deg, var(--bsu-purple), #7a1155); color: white; }
+        .btn-primary:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(159,22,111,0.4); }
+        .btn-success { background: linear-gradient(135deg, var(--success-green), #1b5e20); color: white; }
+        .btn-success:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(46,125,50,0.4); }
+        .btn-secondary { background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); color: var(--text-primary); }
+        .btn-secondary:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--academic-blue); }
+
+        /* INLINE FEEDBACK SECTION */
+        .feedback-section { display: none; margin-top: 24px; animation: slideUp 0.5s ease; }
+        .feedback-section.show { display: block; }
+        @keyframes slideUp { from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)} }
+        .feedback-section h3 { color: var(--bsu-white); font-size: 20px; margin-bottom: 14px; }
+        .feedback-table { width: 100%; border-collapse: collapse; font-size: 14px; background: rgba(255,255,255,0.04); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px var(--shadow-color); }
+        .feedback-table th { background: var(--bsu-purple); color: white; padding: 12px 16px; text-align: left; font-weight: 700; }
+        .feedback-table td { padding: 12px 16px; border-bottom: 1px solid var(--border-color); color: var(--text-primary); vertical-align: top; }
+        .feedback-table tr:last-child td { border-bottom: none; }
+        .feedback-table .status-correct { color: var(--success-green); font-weight: 700; }
+        .feedback-table .status-wrong { color: var(--risk-red); font-weight: 700; }
+        .feedback-table .your-wrong { color: var(--risk-red); text-decoration: line-through; }
+        .feedback-table .correct-ans { color: var(--success-green); font-weight: 600; }
+
+        .takeaway-box {
+            margin-top: 16px; padding: 18px 22px;
+            background: linear-gradient(135deg, rgba(245,124,0,0.15), rgba(245,124,0,0.08));
+            border-radius: 12px; color: var(--bsu-white); font-weight: 600; font-size: 15px;
+            box-shadow: 0 4px 12px var(--shadow-color); line-height: 1.7;
+            border-left: 4px solid var(--warning-orange);
+        }
+
+        /* INLINE SCORE SUMMARY */
+        .score-summary {
+            display: none; margin-top: 24px; animation: slideUp 0.5s ease;
+            background: linear-gradient(135deg, rgba(159,22,111,0.1), rgba(63,136,197,0.1));
+            border: 2px solid var(--bsu-purple); border-radius: 20px;
+            padding: 32px 36px; text-align: center; box-shadow: 0 8px 24px var(--shadow-color);
+        }
+        .score-summary.show { display: block; }
+        .score-summary .big-emoji { font-size: 56px; display: block; margin-bottom: 8px; }
+        .score-summary h2 { color: var(--bsu-white); font-size: 28px; margin-bottom: 6px; }
+        .score-summary .sub { color: var(--text-secondary); font-size: 16px; margin-bottom: 16px; }
+        .score-summary .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+        .score-summary .stat-box { background: rgba(255,255,255,0.06); padding: 14px 10px; border-radius: 12px; box-shadow: 0 2px 8px var(--shadow-color); }
+        .score-summary .stat-box .num { font-size: 28px; font-weight: 700; color: var(--text-primary); }
+        .score-summary .stat-box .label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+        .score-summary .stars { font-size: 40px; letter-spacing: 6px; margin: 12px 0; }
+        .score-summary .final-badge { font-size: 18px; font-weight: 700; padding: 10px 28px; border-radius: 40px; display: inline-block; margin: 12px 0; box-shadow: 0 4px 12px var(--shadow-color); }
+        .score-summary .final-badge.gold { background: linear-gradient(135deg, var(--warning-orange), #e65100); color: white; }
+        .score-summary .final-badge.silver { background: linear-gradient(135deg, var(--academic-blue), #1565c0); color: white; }
+        .score-summary .final-badge.bronze { background: linear-gradient(135deg, #8d6e63, #5d4037); color: white; }
+        .score-summary .message { font-size: 15px; color: var(--text-secondary); line-height: 1.7; margin: 14px 0 20px; padding: 16px 20px; background: rgba(255,255,255,0.04); border-radius: 12px; border-left: 4px solid var(--bsu-purple); text-align: left; }
+        .score-summary .play-again-inline { background: linear-gradient(135deg, var(--bsu-purple), #7a1155); color: white; border: none; padding: 14px 44px; font-size: 17px; font-weight: 700; border-radius: 50px; cursor: pointer; transition: all 0.3s; box-shadow: 0 6px 20px rgba(159,22,111,0.4); }
+        .score-summary .play-again-inline:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(159,22,111,0.5); }
+
+        /* Reset overlay */
+        .reset-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); z-index: 10000; justify-content: center; align-items: center; }
+        .reset-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+        .reset-dialog { background: var(--bg-secondary); border: 2px solid var(--bsu-purple); border-radius: 20px; padding: 36px 40px; max-width: 420px; width: 90%; text-align: center; box-shadow: 0 20px 60px var(--shadow-color); animation: cardZoom 0.4s cubic-bezier(0.68,-0.55,0.265,1.55); }
+        @keyframes cardZoom { 0%{transform:scale(0.5);opacity:0}100%{transform:scale(1);opacity:1} }
+        .reset-dialog h3 { color: var(--bsu-white); font-size: 22px; margin-bottom: 12px; }
+        .reset-dialog p { color: var(--text-secondary); font-size: 15px; margin-bottom: 24px; line-height: 1.6; }
+        .reset-dialog .btn-row { justify-content: center; }
+
+        .confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; overflow: hidden; }
+        .confetti-piece { position: absolute; width: 12px; height: 12px; opacity: 0; animation: confFall linear forwards; }
+        @keyframes confFall { 0%{opacity:1;transform:translateY(-20px) rotate(0deg)}100%{opacity:0;transform:translateY(110vh) rotate(720deg)} }
+
+        @media (max-width: 900px) {
+            .game-container { padding: 28px 22px; }
+            .matrix-container { flex-direction: column; }
+            .matrix-grid { min-width: unset; }
+            .stakeholders-pool { min-width: unset; }
+            .score-summary .stats { grid-template-columns: 1fr 1fr 1fr; }
+            .sound-toggle { top: 10px; right: 10px; padding: 10px 14px; font-size: 13px; }
+        }
+        @media (max-width: 550px) {
+            .game-container { padding: 20px 16px; border-radius: 20px; }
+            .matrix-grid { grid-template-columns: 1fr; }
+            .matrix-quadrant { min-height: 120px; }
+            .drag-item { font-size: 13px; padding: 12px 14px; }
+            .score-summary .stats { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+            .score-summary .stat-box .num { font-size: 22px; }
+        }
+        @media print { .btn-row,.reset-overlay,.top-progress,.sound-toggle,.particles,.confetti-container,.score-summary,.feedback-section { display: none !important; } body { background: white !important; animation: none !important; } }
+    </style>
+</head>
+<body>
+
+<div class="top-progress"><div class="fill" id="topFill"></div></div>
+<div class="particles" id="particles"></div>
+<button class="sound-toggle" id="soundToggle">🔊 Sound: ON</button>
+
+<div class="game-container">
+    <div class="header">
+        <div class="header-left">
+            <div class="module-code">BMA4000-20 | THE BUSINESS ENVIRONMENT</div>
+            <h1><span class="emoji">🎯</span> Stakeholder Mapping Challenge</h1>
+            <div class="subtitle">Classify each stakeholder using Mendelow's Matrix (Power × Interest)</div>
+        </div>
+    </div>
+
+    <!-- WHY THIS MATTERS -->
+    <div class="why-matters">
+        <h3>💡 Why This Matters</h3>
+        <p><strong>Mendelow's Matrix</strong> is one of the most important tools in strategic management. Every business leader uses it to decide how to engage with stakeholders. When you master this framework, you can:</p>
+        <ul>
+            <li><strong>Identify</strong> which stakeholders need your closest attention</li>
+            <li><strong>Prioritise</strong> your time and communication efforts effectively</li>
+            <li><strong>Avoid</strong> costly stakeholder management failures (like ignoring a high-power stakeholder!)</li>
+            <li><strong>Apply</strong> this framework in your assignments, case studies, and future career</li>
+        </ul>
+        <p class="closing">"The art of leadership is knowing which battles to fight and which stakeholders to engage." — Strategic Management Principle</p>
+    </div>
+
+    <div class="instructions">
+        <span class="method-badge">📖</span>
+        <strong>How to Play:</strong><br/>
+        Read each stakeholder scenario. Place it in the correct quadrant based on their <strong>Power</strong> (ability to influence) and <strong>Interest</strong> (level of concern).<br/>
+        <span style="font-size:13px; color:var(--text-muted);">💡 Place <strong>all 4 stakeholders</strong> (one per quadrant), then click <strong>Submit Answers</strong> for detailed feedback.</span><br/>
+        <span style="font-size:13px; color:var(--text-muted);">👆 On mobile: tap to select, tap a quadrant to place.</span>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat">🎯 Placed: <span class="value purple" id="placedCount">0</span><span style="color:var(--text-muted);"> / 4</span></div>
+    </div>
+
+    <div class="selected-indicator" id="selectedIndicator">📌 Stakeholder selected — now tap a quadrant to place it!</div>
+
+    <div class="matrix-container">
+        <div class="matrix-grid">
+            <div class="matrix-quadrant quadrant-keep-satisfied" data-quadrant="keep-satisfied">
+                <div class="quadrant-label">
+                    <span>💪 High Power<br/>💤 Low Interest</span>
+                    <span class="strategy">Keep Satisfied</span>
+                    <span class="count" id="count-keep-satisfied">0/1</span>
+                </div>
+                <div class="dropped-items" id="drop-keep-satisfied"></div>
+            </div>
+            <div class="matrix-quadrant quadrant-manage-closely" data-quadrant="manage-closely">
+                <div class="quadrant-label">
+                    <span>💪 High Power<br/>❤️ High Interest</span>
+                    <span class="strategy">Manage Closely</span>
+                    <span class="count" id="count-manage-closely">0/1</span>
+                </div>
+                <div class="dropped-items" id="drop-manage-closely"></div>
+            </div>
+            <div class="matrix-quadrant quadrant-minimum-effort" data-quadrant="minimum-effort">
+                <div class="quadrant-label">
+                    <span>🤏 Low Power<br/>💤 Low Interest</span>
+                    <span class="strategy">Minimum Effort</span>
+                    <span class="count" id="count-minimum-effort">0/1</span>
+                </div>
+                <div class="dropped-items" id="drop-minimum-effort"></div>
+            </div>
+            <div class="matrix-quadrant quadrant-keep-informed" data-quadrant="keep-informed">
+                <div class="quadrant-label">
+                    <span>🤏 Low Power<br/>❤️ High Interest</span>
+                    <span class="strategy">Keep Informed</span>
+                    <span class="count" id="count-keep-informed">0/1</span>
+                </div>
+                <div class="dropped-items" id="drop-keep-informed"></div>
+            </div>
+        </div>
+
+        <div class="stakeholders-pool">
+            <h3>📦 Stakeholder Scenarios</h3>
+            <div class="pool-count" id="poolCount">4 stakeholders remaining</div>
+            <div id="stakeholdersList"></div>
+        </div>
+    </div>
+
+    <div class="btn-row">
+        <button class="btn btn-success" id="submitBtn" disabled>✅ Submit Answers</button>
+        <button class="btn btn-secondary" id="resetBtn">🔄 Reset Round</button>
+        <button class="btn btn-primary" id="playAgainBtn">🎮 Play Again</button>
+    </div>
+
+    <!-- INLINE FEEDBACK -->
+    <div class="feedback-section" id="feedbackSection">
+        <h3 id="feedbackTitle">📊 Your Results</h3>
+        <table class="feedback-table" id="feedbackTable"></table>
+        <div class="takeaway-box" id="takeawayBox"></div>
+    </div>
+
+    <!-- INLINE SCORE SUMMARY -->
+    <div class="score-summary" id="scoreSummary">
+        <span class="big-emoji" id="scoreEmoji">🏆</span>
+        <h2 id="scoreTitle">Challenge Complete!</h2>
+        <p class="sub" id="scoreSub">Here's how you performed</p>
+        <div class="stats">
+            <div class="stat-box"><div class="num" id="scoreCorrect">0</div><div class="label">✅ Correct</div></div>
+            <div class="stat-box"><div class="num" id="scoreIncorrect">0</div><div class="label">❌ Incorrect</div></div>
+            <div class="stat-box"><div class="num" id="scoreAccuracy">0%</div><div class="label">🎯 Accuracy</div></div>
+        </div>
+        <div class="stars" id="scoreStars">⭐⭐⭐</div>
+        <div class="final-badge" id="scoreBadge">🥇 Gold</div>
+        <div class="message" id="scoreMessage"></div>
+        <button class="play-again-inline" id="scorePlayAgainBtn">🔄 Play Again (New Scenarios)</button>
+    </div>
+
+    <div class="confetti-container" id="confettiContainer"></div>
+</div>
+
+<!-- Reset Dialog -->
+<div class="reset-overlay" id="resetOverlay">
+    <div class="reset-dialog">
+        <h3 id="dialogTitle">🔄 Reset Round?</h3>
+        <p id="dialogMessage">This will return all stakeholders to the pool and clear your progress.</p>
+        <div class="btn-row">
+            <button class="btn btn-primary" id="confirmResetBtn" style="background:linear-gradient(135deg,#E74C3C,#C0392B);">Yes, Reset</button>
+            <button class="btn btn-secondary" id="cancelResetBtn">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Audio
+class AudioSys {
+    constructor(){this.on=true;this.ctx=null;this.m=null;this.init();}
+    init(){try{this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.m=this.ctx.createGain();this.m.gain.value=0.08;this.m.connect(this.ctx.destination);this.ambient();}catch(e){this.on=false;}}
+    ambient(){if(!this.ctx||!this.on)return;[130.81,164.81,196,261.63].forEach((f,i)=>{const o=this.ctx.createOscillator(),g=this.ctx.createGain(),fl=this.ctx.createBiquadFilter();o.type='sine';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=800;g.gain.setValueAtTime(0,this.ctx.currentTime);g.gain.linearRampToValueAtTime(0.12,this.ctx.currentTime+3);const l=this.ctx.createOscillator(),lg=this.ctx.createGain();l.frequency.value=0.1+i*0.05;lg.gain.value=2;l.connect(lg);lg.connect(o.frequency);l.start();o.connect(fl);fl.connect(g);g.connect(this.m);o.start();});}
+    drop(){if(!this.ctx||!this.on)return;const n=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type='sine';o.frequency.setValueAtTime(500,n);o.frequency.exponentialRampToValueAtTime(800,n+0.1);g.gain.setValueAtTime(0.2,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.15);o.connect(g);g.connect(this.m);o.start(n);o.stop(n+0.15);}
+    sel(){if(!this.ctx||!this.on)return;const n=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type='sine';o.frequency.value=600;g.gain.setValueAtTime(0.15,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.1);o.connect(g);g.connect(this.m);o.start(n);o.stop(n+0.1);}
+    correct(){if(!this.ctx||!this.on)return;const n=this.ctx.currentTime;[523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,n+i*0.12);g.gain.linearRampToValueAtTime(0.25,n+i*0.12+0.05);g.gain.exponentialRampToValueAtTime(0.01,n+i*0.12+0.5);o.connect(g);g.connect(this.m);o.start(n+i*0.12);o.stop(n+i*0.12+0.5);});}
+    wrong(){if(!this.ctx||!this.on)return;const n=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(300,n);o.frequency.exponentialRampToValueAtTime(150,n+0.3);g.gain.setValueAtTime(0.15,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.3);o.connect(g);g.connect(this.m);o.start(n);o.stop(n+0.3);}
+    toggle(){this.on=!this.on;if(this.m)this.m.gain.linearRampToValueAtTime(this.on?0.08:0,this.ctx.currentTime+0.5);return this.on;}
+}
+const audio=new AudioSys();
+
+(function(){const c=document.getElementById('particles');for(let i=0;i<25;i++){const p=document.createElement('div');p.className='particle';p.style.left=Math.random()*100+'%';p.style.animationDuration=(15+Math.random()*20)+'s';p.style.animationDelay=Math.random()*10+'s';p.style.width=p.style.height=(2+Math.random()*4)+'px';c.appendChild(p);}})();
+window.addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-document.documentElement.clientHeight;document.getElementById('topFill').style.width=(document.documentElement.scrollTop/h*100)+'%';});
+document.getElementById('soundToggle').addEventListener('click',function(){this.textContent=audio.toggle()?'🔊 Sound: ON':'🔇 Sound: OFF';});
+
+// Data
+const POOL=[
+    {id:'hh1',name:'The CEO is leading a major restructuring that will affect 5,000 employees. They need to approve every decision.',org:'Tesco',correct:'manage-closely'},
+    {id:'hh2',name:'The NHS England Board is responsible for allocating £190 billion of funding and setting national healthcare priorities.',org:'NHS',correct:'manage-closely'},
+    {id:'hh3',name:'Major shareholders are threatening to sell their shares if the company\'s sustainability targets are not met.',org:'BP',correct:'manage-closely'},
+    {id:'hh4',name:'The Department of Health is directly involved in developing a new policy that will reshape the NHS for the next decade.',org:'UK Government',correct:'manage-closely'},
+    {id:'hl1',name:'HM Treasury approves the budget but does not interfere in day-to-day NHS operations – unless there\'s a financial crisis.',org:'UK Government',correct:'keep-satisfied'},
+    {id:'hl2',name:'The Vehicle Certification Agency must approve new car models for road safety, but rarely engages otherwise.',org:'UK Government',correct:'keep-satisfied'},
+    {id:'hl3',name:'The Environment Agency sets emissions targets but does not micromanage individual companies.',org:'UK Government',correct:'keep-satisfied'},
+    {id:'hl4',name:'The Financial Conduct Authority regulates financial services but only intervenes during misconduct investigations.',org:'UK Regulator',correct:'keep-satisfied'},
+    {id:'lh1',name:'Customers are passionate about product quality and pricing – they can switch to competitors easily.',org:'Tesco',correct:'keep-informed'},
+    {id:'lh2',name:'Patients are deeply affected by NHS decisions but have limited power over systemic changes.',org:'NHS',correct:'keep-informed'},
+    {id:'lh3',name:'Frontline nurses and doctors care passionately about patient care but have limited influence on strategic decisions.',org:'NHS',correct:'keep-informed'},
+    {id:'lh4',name:'Local residents are directly affected by new store openings or closures but have limited power.',org:'Community',correct:'keep-informed'},
+    {id:'ll1',name:'The general public may have opinions but rarely engages with corporate governance decisions.',org:'UK',correct:'minimum-effort'},
+    {id:'ll2',name:'Health journalists report on NHS issues but have limited power to change policy.',org:'Media',correct:'minimum-effort'},
+    {id:'ll3',name:'Trade unions raise routine concerns but are not involved in major strategic decisions.',org:'Workers',correct:'minimum-effort'},
+    {id:'ll4',name:'Local news reporters cover business stories but rarely influence strategic decisions.',org:'Media',correct:'minimum-effort'}
+];
+
+const Q_NAMES={
+    'manage-closely':'💪 High Power, ❤️ High Interest<br/>(Manage Closely)',
+    'keep-satisfied':'💪 High Power, 💤 Low Interest<br/>(Keep Satisfied)',
+    'keep-informed':'🤏 Low Power, ❤️ High Interest<br/>(Keep Informed)',
+    'minimum-effort':'🤏 Low Power, 💤 Low Interest<br/>(Minimum Effort)'
+};
+
+let currentItems=[],placements={},selectedItemId=null,submitted=false;
+
+const $=id=>document.getElementById(id);
+const sList=$('stakeholdersList');
+const dropZones={
+    'manage-closely':$('drop-manage-closely'),'keep-satisfied':$('drop-keep-satisfied'),
+    'keep-informed':$('drop-keep-informed'),'minimum-effort':$('drop-minimum-effort')
+};
+const qCounts={
+    'manage-closely':$('count-manage-closely'),'keep-satisfied':$('count-keep-satisfied'),
+    'keep-informed':$('count-keep-informed'),'minimum-effort':$('count-minimum-effort')
+};
+const feedbackSection=$('feedbackSection');
+const feedbackTable=$('feedbackTable');
+const feedbackTitle=$('feedbackTitle');
+const takeawayBox=$('takeawayBox');
+const scoreSummary=$('scoreSummary');
+const submitBtn=$('submitBtn');
+const resetOverlay=$('resetOverlay');
+const selIndicator=$('selectedIndicator');
+const confettiContainer=$('confettiContainer');
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function selectItems(){
+    const mc=POOL.filter(s=>s.correct==='manage-closely');
+    const ks=POOL.filter(s=>s.correct==='keep-satisfied');
+    const ki=POOL.filter(s=>s.correct==='keep-informed');
+    const me=POOL.filter(s=>s.correct==='minimum-effort');
+    const sel=[shuffle([...mc])[0],shuffle([...ks])[0],shuffle([...ki])[0],shuffle([...me])[0]];
+    return shuffle(sel);
+}
+
+function clearSel(){
+    selectedItemId=null;
+    document.querySelectorAll('.drag-item.selected').forEach(e=>e.classList.remove('selected'));
+    document.querySelectorAll('.matrix-quadrant.highlight-drop').forEach(e=>e.classList.remove('highlight-drop'));
+    selIndicator.classList.remove('show');
+}
+
+function initGame(){
+    currentItems=selectItems();
+    placements={};currentItems.forEach(it=>placements[it.id]=null);
+    submitted=false;selectedItemId=null;
+    feedbackSection.classList.remove('show');
+    scoreSummary.classList.remove('show');
+    document.querySelectorAll('.matrix-quadrant').forEach(q=>{q.classList.remove('checked-correct','checked-wrong');});
+    render();
+}
+
+function render(){
+    sList.innerHTML='';let placed=0;
+    currentItems.forEach(it=>{
+        if(placements[it.id]!==null){placed++;return;}
+        const d=document.createElement('div');d.className='drag-item';d.id='item-'+it.id;d.dataset.itemId=it.id;d.draggable=true;
+        d.innerHTML=`<div style="font-weight:500;">${it.name}</div><span class="stakeholder-org">🏢 ${it.org}</span>`;
+        if(selectedItemId===it.id)d.classList.add('selected');
+        d.addEventListener('dragstart',function(e){e.dataTransfer.setData('text/plain',this.dataset.itemId);this.classList.add('dragging');clearSel();});
+        d.addEventListener('dragend',function(){this.classList.remove('dragging');});
+        d.addEventListener('click',function(e){e.stopPropagation();if(submitted)return;selectItem(this.dataset.itemId);});
+        sList.appendChild(d);
+    });
+    $('poolCount').textContent=(currentItems.length-placed)+' stakeholders remaining';
+
+    const qs=['manage-closely','keep-satisfied','keep-informed','minimum-effort'];
+    const counts={'manage-closely':0,'keep-satisfied':0,'keep-informed':0,'minimum-effort':0};
+    qs.forEach(q=>{
+        const c=dropZones[q];c.innerHTML='';
+        currentItems.forEach(it=>{
+            if(placements[it.id]===q){
+                counts[q]++;
+                const d=document.createElement('div');d.className='dropped-item';
+                d.innerHTML=`<span>${it.name} <span class="stakeholder-tag">🏢 ${it.org}</span></span>${!submitted?'<button class="return-btn" data-item="'+it.id+'" title="Return">↩</button>':''}`;
+                c.appendChild(d);
+            }
+        });
+        qCounts[q].textContent=counts[q]+'/1';
+        c.querySelectorAll('.return-btn').forEach(b=>{b.addEventListener('click',function(e){e.stopPropagation();if(submitted)return;returnToPool(this.dataset.item);});});
+    });
+
+    document.querySelectorAll('.matrix-quadrant').forEach(z=>{
+        z.addEventListener('dragover',function(e){e.preventDefault();if(submitted)return;this.classList.add('drag-over');});
+        z.addEventListener('dragleave',function(){this.classList.remove('drag-over');});
+        z.addEventListener('drop',function(e){e.preventDefault();this.classList.remove('drag-over');if(submitted)return;placeItem(e.dataTransfer.getData('text/plain'),this.dataset.quadrant);});
+        z.addEventListener('click',function(e){if(e.target.classList.contains('return-btn'))return;if(!selectedItemId||submitted)return;e.stopPropagation();placeItem(selectedItemId,this.dataset.quadrant);clearSel();});
+    });
+
+    const totalPlaced=Object.values(placements).filter(p=>p!==null).length;
+    $('placedCount').textContent=totalPlaced;
+    submitBtn.disabled=totalPlaced<4||submitted;
+}
+
+function selectItem(id){
+    if(selectedItemId===id){clearSel();return;}
+    clearSel();selectedItemId=id;
+    const el=document.getElementById('item-'+id);if(el)el.classList.add('selected');
+    document.querySelectorAll('.matrix-quadrant').forEach(z=>z.classList.add('highlight-drop'));
+    selIndicator.classList.add('show');
+    audio.sel();
+}
+
+function placeItem(id,q){
+    if(placements[id]===q)return;
+    const placedInQ=currentItems.filter(it=>placements[it.id]===q).length;
+    if(placedInQ>=1)return;
+    if(placements[id]!==null)return;
+    placements[id]=q;selectedItemId=null;audio.drop();render();
+}
+
+function returnToPool(id){placements[id]=null;if(selectedItemId===id)clearSel();render();}
+
+document.addEventListener('click',function(e){if(!e.target.closest('.drag-item')&&!e.target.closest('.matrix-quadrant'))clearSel();});
+
+// SUBMIT
+function submitAnswers(){
+    if(submitted)return;submitted=true;
+    let cc=0,ic=0,rows='';
+    currentItems.forEach(it=>{
+        const placed=placements[it.id],correct=it.correct,isC=placed===correct;
+        if(isC)cc++;else ic++;
+        const ya=isC?Q_NAMES[placed]:'<span class="your-wrong">'+Q_NAMES[placed]+'</span>';
+        const ca='<span class="correct-ans">'+Q_NAMES[correct]+'</span>';
+        const st=isC?'<span class="status-correct">✅ Correct</span>':'<span class="status-wrong">❌ Incorrect</span>';
+        rows+=`<tr><td><strong>${it.org}</strong><br/><span style="font-size:12px;color:var(--text-muted);">${it.name.substring(0,60)}...</span></td><td>${ya}</td><td>${ca}</td><td>${st}</td></tr>`;
+
+        // Mark quadrant visually
+        const qEl=document.querySelector(`.matrix-quadrant[data-quadrant="${placed}"]`);
+        if(qEl)qEl.classList.add(isC?'checked-correct':'checked-wrong');
+    });
+
+    feedbackTable.innerHTML='<thead><tr><th>Stakeholder</th><th>Your Answer</th><th>Correct Answer</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody>';
+    const acc=Math.round((cc/4)*100);
+    feedbackTitle.textContent='📊 Your Results: '+cc+'/4 correct ('+acc+'%)';
+
+    if(acc===100){
+        takeawayBox.innerHTML='🎉 <strong>PERFECT!</strong> You understand all four quadrants of Mendelow\'s Matrix!<br/>• <strong>Manage Closely</strong> = High Power + High Interest (key players — CEO, major shareholders)<br/>• <strong>Keep Satisfied</strong> = High Power + Low Interest (regulators, treasury)<br/>• <strong>Keep Informed</strong> = Low Power + High Interest (customers, employees)<br/>• <strong>Minimum Effort</strong> = Low Power + Low Interest (general public)';
+        audio.correct();
+    }else{
+        takeawayBox.innerHTML='💡 <strong>Key Insight:</strong> Mendelow\'s Matrix has two axes: <strong>Power</strong> (ability to influence) and <strong>Interest</strong> (level of concern).<br/>• High Power stakeholders need your attention regardless of interest.<br/>• High Interest stakeholders with Low Power need communication but less engagement.<br/>Review the table above and ask: "How much power do they have? How much do they care?"';
+        audio.wrong();
+    }
+    feedbackSection.classList.add('show');
+    showScore(cc,ic,acc);
+
+    submitBtn.disabled=true;
+    clearSel();render();
+    if(acc>=75){confetti();setTimeout(confetti,600);setTimeout(confetti,1200);}
+    setTimeout(()=>{feedbackSection.scrollIntoView({behavior:'smooth',block:'center'});},300);
+}
+
+function showScore(c,i,a){
+    $('scoreCorrect').textContent=c;$('scoreIncorrect').textContent=i;$('scoreAccuracy').textContent=a+'%';
+    let stars,badge,bClass,emoji,title,sub,msg;
+    if(a===100){stars='⭐⭐⭐';badge='🏆 PLATINUM – PERFECT!';bClass='gold';emoji='👑';title='ABSOLUTELY PERFECT!';sub='You understand Mendelow\'s Matrix!';msg='🌟 Unbelievable! You correctly classified all 4 stakeholders. This deep understanding of stakeholder management will serve you well in strategic decision-making throughout your career! 🚀';}
+    else if(a>=75){stars='⭐⭐⭐';badge='🥇 GOLD – EXCELLENT!';bClass='gold';emoji='🏅';title='Outstanding Work!';sub='You\'re a Stakeholder Expert!';msg='🔥 Fantastic! Strong understanding of the four quadrants. Review the ones you missed — notice the Power vs Interest pattern! 💪';}
+    else if(a>=50){stars='⭐⭐';badge='🥈 SILVER – GOOD!';bClass='silver';emoji='⭐';title='Well Done!';sub='On the right track!';msg='👍 Great effort! Review the feedback table. Remember: Power = influence, Interest = concern. These two axes define the quadrant! 📈';}
+    else{stars='⭐';badge='🥉 BRONZE – KEEP GOING!';bClass='bronze';emoji='💪';title='Good Start!';sub='Keep building skills!';msg='📚 Good start! Study Mendelow\'s Matrix carefully. Ask yourself: "How much power do they have?" and "How much do they care?" Try again! 🌱';}
+    $('scoreStars').textContent=stars;$('scoreBadge').textContent=badge;$('scoreBadge').className='final-badge '+bClass;
+    $('scoreEmoji').textContent=emoji;$('scoreTitle').textContent=title;$('scoreSub').textContent=sub;
+    $('scoreMessage').innerHTML=msg;scoreSummary.classList.add('show');
+}
+
+function confetti(){const cols=['#23324F','#9F166F','#F57C00','#2E7D32','#3F88C5','#C62828'];for(let i=0;i<100;i++){const p=document.createElement('div');p.className='confetti-piece';p.style.left=Math.random()*100+'%';p.style.top='-10px';p.style.backgroundColor=cols[Math.floor(Math.random()*cols.length)];p.style.width=(8+Math.random()*10)+'px';p.style.height=p.style.width;p.style.borderRadius=Math.random()>0.5?'50%':'2px';p.style.animationDuration=(2+Math.random()*3)+'s';p.style.animationDelay=(Math.random()*1.5)+'s';confettiContainer.appendChild(p);setTimeout(()=>p.remove(),5000);}}
+
+// Reset
+function resetRound(){resetOverlay.classList.add('show');$('dialogTitle').textContent='🔄 Reset Round?';$('dialogMessage').textContent='This will return all stakeholders to the pool and clear your progress.';}
+function doReset(){
+    currentItems.forEach(it=>placements[it.id]=null);
+    submitted=false;selectedItemId=null;
+    feedbackSection.classList.remove('show');scoreSummary.classList.remove('show');
+    document.querySelectorAll('.matrix-quadrant').forEach(q=>{q.classList.remove('checked-correct','checked-wrong');});
+    render();resetOverlay.classList.remove('show');window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function newGame(){resetOverlay.classList.add('show');$('dialogTitle').textContent='🎮 New Game?';$('dialogMessage').textContent='This will generate 4 new stakeholders. Your current progress will be lost.';}
+function doNewGame(){
+    currentItems=selectItems();placements={};currentItems.forEach(it=>placements[it.id]=null);
+    submitted=false;selectedItemId=null;
+    feedbackSection.classList.remove('show');scoreSummary.classList.remove('show');
+    document.querySelectorAll('.matrix-quadrant').forEach(q=>{q.classList.remove('checked-correct','checked-wrong');});
+    render();resetOverlay.classList.remove('show');window.scrollTo({top:0,behavior:'smooth'});
+}
+
+submitBtn.addEventListener('click',submitAnswers);
+$('resetBtn').addEventListener('click',resetRound);
+$('playAgainBtn').addEventListener('click',newGame);
+$('scorePlayAgainBtn').addEventListener('click',doNewGame);
+$('confirmResetBtn').addEventListener('click',function(){if($('dialogTitle').textContent.includes('Reset'))doReset();else doNewGame();});
+$('cancelResetBtn').addEventListener('click',()=>resetOverlay.classList.remove('show'));
+resetOverlay.addEventListener('click',e=>{if(e.target===resetOverlay)resetOverlay.classList.remove('show');});
+
+initGame();
+console.log('✅ Stakeholder Mapping ENHANCED – Submit button, inline feedback, custom dialogs, full signature!');
+</script>
+</body>
+</html>
